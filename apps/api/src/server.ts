@@ -1,0 +1,78 @@
+import { createServer } from 'node:http'
+import { createApp } from './app.ts'
+import { config } from './config/env.ts'
+import { logger } from './logger.ts'
+
+const SHUTDOWN_TIMEOUT_MS = 10_000
+
+const server = createServer(createApp())
+
+server.on('error', (error: NodeJS.ErrnoException) => {
+  if (error.code === 'EADDRINUSE') {
+    logger.error('api.listen.failed', {
+      code: error.code,
+      host: config.host,
+      port: config.port,
+      message: `Port ${config.port} is already in use.`,
+    })
+  } else {
+    logger.error('api.listen.failed', {
+      code: error.code,
+      message: error.message,
+    })
+  }
+
+  process.exit(1)
+})
+
+server.listen(config.port, config.host, () => {
+  logger.info('api.started', {
+    url: `http://${config.host}:${config.port}`,
+    environment: config.environment,
+    node: process.version,
+  })
+})
+
+let shuttingDown = false
+
+function shutdown(signal: NodeJS.Signals): void {
+  if (shuttingDown) {
+    return
+  }
+
+  shuttingDown = true
+  logger.info('api.shutdown.started', { signal })
+
+  const forceExit = setTimeout(() => {
+    logger.error('api.shutdown.timedOut', {
+      signal,
+      timeoutMs: SHUTDOWN_TIMEOUT_MS,
+    })
+    process.exit(1)
+  }, SHUTDOWN_TIMEOUT_MS)
+
+  forceExit.unref()
+
+  server.close((error) => {
+    clearTimeout(forceExit)
+
+    if (error) {
+      logger.error('api.shutdown.failed', {
+        signal,
+        message: error.message,
+      })
+      process.exit(1)
+    }
+
+    logger.info('api.shutdown.completed', { signal })
+    process.exit(0)
+  })
+
+  server.closeIdleConnections()
+}
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.once(signal, () => {
+    shutdown(signal)
+  })
+}

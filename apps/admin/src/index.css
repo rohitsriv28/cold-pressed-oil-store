@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+/*
+  Botanical Heritage design tokens (DESIGN.md §14).
+  Tailwind v4 generates utilities from these theme variables,
+  for example bg-warm-ivory, text-botanical-olive and rounded-card.
+*/
+@theme {
+  --color-warm-ivory: #f6f2e8;
+  --color-botanical-olive: #314b36;
+  --color-harvest-amber: #d99a2b;
+  --color-deep-forest: #243629;
+  --color-soft-sage: #87947b;
+  --color-walnut-brown: #79543b;
+  --color-terracotta: #b96e4b;
+  --color-charcoal-ink: #262b27;
+  --color-muted-stone: #77796f;
+  --color-soft-border: #e5e0d4;
+  --color-pure-white: #ffffff;
+  --color-success: #2f6b45;
+  --color-warning: #9a6418;
+  --color-error: #a63d35;
+  --color-info: #315f7a;
+
+  --font-display: "DM Serif Display", Georgia, serif;
+  --font-body: "DM Sans", Arial, sans-serif;
+
+  --radius-control: 0.625rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.25rem;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-warm-ivory);
+  color: var(--color-charcoal-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

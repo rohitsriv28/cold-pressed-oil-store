@@ -1,0 +1,37 @@
+{
+  "compilerOptions": {
+    /* Language and runtime (Node.js 26 LTS) */
+    "target": "esnext",
+    "lib": ["ES2024"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "rootDir": "src",
+    "outDir": "dist",
+
+    /* Node.js runs .ts files directly by stripping types, so the source must
+       stay erasable and import specifiers must name the .ts file on disk.
+       tsc rewrites those specifiers to .js in the emitted output. */
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "rewriteRelativeImportExtensions": true,
+
+    /* Type safety */
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+
+    /* Output */
+    "sourceMap": true,
+    "noEmitOnError": true,
+    "incremental": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.api.tsbuildinfo"
+  },
+  "include": ["src"]
+}

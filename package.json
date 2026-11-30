@@ -1,0 +1,21 @@
+{
+  "name": "cold-pressed-oil-store",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "dev:storefront": "npm run dev --workspace storefront",
+    "dev:admin": "npm run dev --workspace admin",
+    "dev:api": "npm run dev --workspace @swarika/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}
