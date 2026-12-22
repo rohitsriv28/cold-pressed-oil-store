@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.3.14",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -11,11 +12,28 @@
     "node": ">=26"
   },
   "scripts": {
-    "dev:storefront": "npm run dev --workspace storefront",
-    "dev:admin": "npm run dev --workspace admin",
-    "dev:api": "npm run dev --workspace @swarika/api",
-    "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present"
+    "dev:storefront": "bun run --filter storefront dev",
+    "dev:admin": "bun run --filter admin dev",
+    "dev:api": "bun run --filter @swarika/api dev",
+    "build": "bun run --filter @swarika/shared build && bun run --filter storefront build && bun run --filter admin build && bun run --filter @swarika/api build",
+    "typecheck": "bun run --filter @swarika/shared build && bun run --filter @swarika/shared typecheck && bun run --filter storefront typecheck && bun run --filter admin typecheck && bun run --filter @swarika/api typecheck",
+    "lint": "oxlint apps packages e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "bun run --filter @swarika/shared build && bun run --filter storefront test && bun run --filter admin test && bun run --filter @swarika/api test",
+    "test:e2e": "bun run --filter @swarika/shared build && playwright test",
+    "seed": "bun run --filter @swarika/api seed",
+    "check:placeholders": "bun run --filter @swarika/api check:placeholders",
+    "cleanup:e2e": "bun run --filter @swarika/api cleanup:e2e",
+    "preview:storefront": "bun run build && bun run --filter storefront preview",
+    "preview:admin": "bun run build && bun run --filter admin preview",
+    "start:api": "bun run build && bun run --filter @swarika/api start",
+    "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run build"
+  },
+  "devDependencies": {
+    "@ianvs/prettier-plugin-sort-imports": "^4.7.1",
+    "@playwright/test": "^1.58.2",
+    "oxlint": "^1.94.0",
+    "prettier": "^3.10.2"
   }
 }

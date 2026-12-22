@@ -1,51 +1,110 @@
-function App() {
+import { useEffect } from 'react'
+import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router'
+import { FiTool } from 'react-icons/fi'
+import { Footer, Header } from '@/components/layout'
+import { buttonStyles } from '@/components/ui'
+import { useSettings } from '@/context/SettingsContext'
+import { AccountOrderPage, AccountPage } from '@/pages/account'
+import { LoginPage, RegisterPage } from '@/pages/auth'
+import { CartPage } from '@/pages/cart'
+import { CheckoutPage } from '@/pages/checkout'
+import {
+  BulkOrdersPage,
+  ContactPage,
+  ContentPageView,
+  FaqPage,
+  NotFoundPage,
+} from '@/pages/content'
+import { HomePage } from '@/pages/home'
+import { OrderConfirmationPage } from '@/pages/order-confirmation'
+import { ProductPage } from '@/pages/product'
+import { ShopPage } from '@/pages/shop'
+import { TrackOrderPage } from '@/pages/track'
+
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [pathname])
+
+  return null
+}
+
+function MaintenanceScreen() {
   return (
-    <div className="flex min-h-screen flex-col bg-warm-ivory text-charcoal-ink">
-      <header className="border-b border-soft-border">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
-          <span className="font-display text-xl text-botanical-olive">Swarika</span>
-          <nav className="flex gap-6 text-sm text-muted-stone">
-            <span>Shop</span>
-            <span>About</span>
-            <span>Contact</span>
-          </nav>
-        </div>
-      </header>
-
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-6 px-6 py-20">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-harvest-amber">
-          Cold-pressed in Birgunj
-        </p>
-        <h1 className="max-w-2xl font-display text-4xl leading-tight text-deep-forest sm:text-5xl">
-          Pure cold-pressed oils, bottled in small batches.
-        </h1>
-        <p className="max-w-xl text-base leading-relaxed text-muted-stone">
-          Storefront foundation. Catalogue, cart and checkout are built in later
-          phases.
-        </p>
-        <div className="flex flex-wrap gap-3 pt-2">
-          <button
-            type="button"
-            className="rounded-control bg-botanical-olive px-5 py-2.5 text-sm font-medium text-white"
-          >
-            Browse oils
-          </button>
-          <button
-            type="button"
-            className="rounded-control border border-botanical-olive/30 px-5 py-2.5 text-sm font-medium text-botanical-olive"
-          >
-            Bulk orders
-          </button>
-        </div>
-      </main>
-
-      <footer className="border-t border-soft-border">
-        <div className="mx-auto w-full max-w-6xl px-6 py-4 text-xs text-muted-stone">
-          Townhall, Birgunj, Nepal
-        </div>
-      </footer>
+    <div className="flex min-h-screen flex-col items-center justify-center bg-warm-ivory px-6 text-center">
+      <FiTool aria-hidden className="h-10 w-10 text-harvest-amber" />
+      <h1 className="mt-4 font-display text-3xl text-deep-forest">We are restocking the shelves</h1>
+      <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-stone">
+        The store is briefly closed while we update the catalogue. Please check back shortly, or
+        call us if you need an order urgently.
+      </p>
     </div>
   )
 }
 
-export default App
+function StoreLayout() {
+  const { settings } = useSettings()
+
+  if (settings?.maintenanceMode === true) {
+    return <MaintenanceScreen />
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-warm-ivory text-charcoal-ink">
+      <Header />
+      <main id="main" className="flex-1">
+        <Outlet />
+      </main>
+      <Footer />
+    </div>
+  )
+}
+
+function AboutPage() {
+  return <ContentPageView slug="about" />
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <Routes>
+        <Route element={<StoreLayout />}>
+          <Route index element={<HomePage />} />
+          <Route path="shop" element={<ShopPage />} />
+          <Route path="products/:slug" element={<ProductPage />} />
+          <Route path="cart" element={<CartPage />} />
+          <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="order-confirmation" element={<OrderConfirmationPage />} />
+          <Route path="track" element={<TrackOrderPage />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="register" element={<RegisterPage />} />
+          <Route path="account" element={<AccountPage />} />
+          <Route path="account/orders/:orderNumber" element={<AccountOrderPage />} />
+          <Route path="about" element={<AboutPage />} />
+          <Route path="pages/:slug" element={<ContentPageView />} />
+          <Route path="faq" element={<FaqPage />} />
+          <Route path="contact" element={<ContactPage />} />
+          <Route path="bulk-orders" element={<BulkOrdersPage />} />
+          <Route
+            path="*"
+            element={
+              <div>
+                <NotFoundPage />
+                <p className="pb-12 text-center text-xs text-muted-stone">
+                  Or{' '}
+                  <Link to="/shop" className={buttonStyles('ghost', '!px-1 !py-0 text-xs')}>
+                    browse the collection
+                  </Link>
+                  .
+                </p>
+              </div>
+            }
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  )
+}

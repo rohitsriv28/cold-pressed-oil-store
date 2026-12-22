@@ -1,34 +1,10 @@
-# Dependencies
-node_modules/
-
-# Build output
-dist/
-dist-ssr/
-*.local
-
-# Environment
+node_modules
+dist
+coverage
+playwright-report
+test-results
 .env
 .env.*
 !.env.example
-
-# Test output
-coverage/
-
-# Logs
-logs/
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-bun-debug.log*
-
-# Editor and OS files
-.vscode/*
-!.vscode/extensions.json
-.idea/
-.DS_Store
-Thumbs.db
-
-# Project documentation stays local and is never pushed (DEC-32)
-docs/
+docs
+storage
