@@ -1,11 +1,37 @@
 import { createServer } from 'node:http'
+import type { AppConfig } from './config/env.ts'
 import { createApp } from './app.ts'
-import { config } from './config/env.ts'
-import { logger } from './logger.ts'
+import { loadConfig } from './config/env.ts'
+import { connectDatabase, disconnectDatabase } from './db/mongo.ts'
+import { configureLogger, logger } from './logger.ts'
 
 const SHUTDOWN_TIMEOUT_MS = 10_000
 
-const server = createServer(createApp())
+function readConfig(): AppConfig {
+  try {
+    return loadConfig()
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+
+    process.stderr.write(`${message}\n`)
+    process.exit(1)
+  }
+}
+
+const config = readConfig()
+
+configureLogger(config.logLevel)
+
+try {
+  await connectDatabase(config.mongoUri, {
+    autoIndex: config.environment !== 'production',
+  })
+} catch (error) {
+  logger.error('database.connect.failed', { error })
+  process.exit(1)
+}
+
+const server = createServer(createApp({ config }))
 
 server.on('error', (error: NodeJS.ErrnoException) => {
   if (error.code === 'EADDRINUSE') {
@@ -54,18 +80,24 @@ function shutdown(signal: NodeJS.Signals): void {
   forceExit.unref()
 
   server.close((error) => {
-    clearTimeout(forceExit)
+    void (async () => {
+      try {
+        await disconnectDatabase()
+      } catch (disconnectError) {
+        logger.error('database.disconnect.failed', { error: disconnectError })
+        process.exit(1)
+      }
 
-    if (error) {
-      logger.error('api.shutdown.failed', {
-        signal,
-        message: error.message,
-      })
-      process.exit(1)
-    }
+      clearTimeout(forceExit)
 
-    logger.info('api.shutdown.completed', { signal })
-    process.exit(0)
+      if (error) {
+        logger.error('api.shutdown.failed', { signal, message: error.message })
+        process.exit(1)
+      }
+
+      logger.info('api.shutdown.completed', { signal })
+      process.exit(0)
+    })()
   })
 
   server.closeIdleConnections()
