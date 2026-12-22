@@ -19,6 +19,7 @@ export interface Fixtures {
   variantId: string
   otherVariantId: string
   zoneId: string
+  cityZoneId: string
 }
 
 /** Minimal but complete reference data for integration tests. */
@@ -87,6 +88,22 @@ export async function createFixtures(): Promise<Fixtures> {
     isActive: true,
   })
 
+  const cityZone = await DeliveryZoneModel.create({
+    name: 'Birgunj Metropolitan City',
+    districts: [DISTRICT],
+    cities: [
+      'Birgunj',
+      'Birganj',
+      'Birgunj Metropolitan City',
+      'Birgunj Municipality',
+      'Birgunj Nagar Palika',
+    ],
+    feeMinor: 0,
+    codEnabled: true,
+    estimatedDays: '1-2',
+    isActive: true,
+  })
+
   await PromoCodeModel.create({
     code: 'TEST10',
     discountType: 'PERCENTAGE',
@@ -105,6 +122,7 @@ export async function createFixtures(): Promise<Fixtures> {
     variantId: (product.variants[0]?._id as Types.ObjectId).toString(),
     otherVariantId: (product.variants[1]?._id as Types.ObjectId).toString(),
     zoneId: zone.id,
+    cityZoneId: cityZone.id,
   }
 }
 
@@ -116,7 +134,7 @@ export function checkoutPayload(variantId: string, quantity = 2): Record<string,
       phone: '9812345678',
       province: 'Madhesh',
       district: DISTRICT,
-      city: 'Birgunj',
+      city: 'Pokhariya',
       area: 'Ward 12',
       street: 'Main Road, near the clock tower',
       landmark: 'Opposite the school',

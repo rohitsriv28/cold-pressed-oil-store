@@ -1,6 +1,7 @@
 import type { Address, Announcement, DeliveryZone, Order } from '@/lib/types'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import { resolveDeliveryZone } from '@swarika/shared'
 import { FiCheck, FiInfo, FiTag } from 'react-icons/fi'
 import { Alert, Button, Field, Input, Select, Textarea } from '@/components/ui'
 import { useAuth } from '@/context/AuthContext'
@@ -152,19 +153,10 @@ export function CheckoutPage() {
     [zones.data],
   )
 
-  const zone = useMemo(() => {
-    const district = form.district.trim().toLowerCase()
-
-    if (district.length === 0) {
-      return null
-    }
-
-    return (
-      (zones.data ?? []).find((entry) =>
-        entry.districts.some((name) => name.toLowerCase() === district),
-      ) ?? null
-    )
-  }, [form.district, zones.data])
+  const zone = useMemo(
+    () => resolveDeliveryZone(zones.data ?? [], form.district, form.city),
+    [form.district, form.city, zones.data],
+  )
 
   const deliveryFeeMinor =
     zone === null
@@ -229,7 +221,7 @@ export function CheckoutPage() {
         new ApiError(
           400,
           'NOT_SERVICEABLE',
-          'We do not deliver to that district yet. Choose another district or contact us.',
+          'We do not deliver to that district or city yet. Choose another address or contact us.',
         ),
       )
       return
@@ -517,7 +509,7 @@ export function CheckoutPage() {
                   <p className="text-xs text-muted-stone">Checking delivery availability…</p>
                 ) : zone === null ? (
                   <Alert tone="warning">
-                    We do not deliver to “{form.district}” yet. Choose another district or{' '}
+                    We do not deliver to “{form.district}” yet. Check the district and city or{' '}
                     <Link to="/contact" className="font-medium underline underline-offset-2">
                       contact us
                     </Link>

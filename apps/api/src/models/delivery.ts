@@ -5,6 +5,7 @@ const deliveryZoneSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
     districts: { type: [String], required: true, default: [] },
+    cities: { type: [String], required: true, default: [] },
     feeMinor: { type: Number, required: true, min: 0 },
     freeDeliveryThresholdMinor: { type: Number, min: 0 },
     codEnabled: { type: Boolean, default: true },
@@ -16,6 +17,7 @@ const deliveryZoneSchema = new Schema(
 
 deliveryZoneSchema.index({ isActive: 1 })
 deliveryZoneSchema.index({ districts: 1 })
+deliveryZoneSchema.index({ cities: 1 })
 
 export type DeliveryZone = InferSchemaType<typeof deliveryZoneSchema>
 export type DeliveryZoneDocument = HydratedDocument<DeliveryZone>

@@ -25,6 +25,7 @@ import { usePageMeta } from '@/lib/usePageMeta'
 interface ZoneForm {
   name: string
   districts: string
+  cities: string
   fee: string
   freeDelivery: string
   codEnabled: boolean
@@ -35,6 +36,7 @@ interface ZoneForm {
 const EMPTY: ZoneForm = {
   name: '',
   districts: '',
+  cities: '',
   fee: '',
   freeDelivery: '',
   codEnabled: true,
@@ -46,6 +48,7 @@ function toForm(zone: DeliveryZone): ZoneForm {
   return {
     name: zone.name,
     districts: zone.districts.join('\n'),
+    cities: (zone.cities ?? []).join('\n'),
     fee: (zone.feeMinor / 100).toFixed(2),
     freeDelivery:
       zone.freeDeliveryThresholdMinor === null
@@ -96,13 +99,18 @@ export function DeliveryZonesPage() {
       .map((district) => district.trim())
       .filter((district) => district.length > 0)
 
+    const cities = form.cities
+      .split('\n')
+      .map((city) => city.trim())
+      .filter((city) => city.length > 0)
+
     const payload = {
       name: form.name.trim(),
       districts,
+      cities,
       feeMinor: Math.round(Number(form.fee) * 100),
-      ...(form.freeDelivery.trim().length === 0
-        ? {}
-        : { freeDeliveryThresholdMinor: Math.round(Number(form.freeDelivery) * 100) }),
+      freeDeliveryThresholdMinor:
+        form.freeDelivery.trim().length === 0 ? null : Math.round(Number(form.freeDelivery) * 100),
       codEnabled: form.codEnabled,
       estimatedDays: form.estimatedDays.trim(),
       isActive: form.isActive,
@@ -147,7 +155,7 @@ export function DeliveryZonesPage() {
       <PageHeader
         eyebrow="Operations"
         title="Delivery zones"
-        description="Delivery fee, free-delivery threshold and cash-on-delivery availability by district. Checkout matches the address district against these zones."
+        description="Delivery fee, free-delivery threshold and cash-on-delivery availability by district and optional city/municipality. A city-specific zone takes priority over a district-wide zone at checkout."
         actions={
           <Button onClick={openCreate}>
             <FiPlus aria-hidden /> New zone
@@ -171,6 +179,7 @@ export function DeliveryZonesPage() {
             <tr>
               <Th>Zone</Th>
               <Th>Districts</Th>
+              <Th>Cities / municipalities</Th>
               <Th className="text-right">Fee</Th>
               <Th className="text-right">Free over</Th>
               <Th>Estimate</Th>
@@ -184,6 +193,9 @@ export function DeliveryZonesPage() {
               <tr key={zone.id} className="hover:bg-warm-ivory/60">
                 <Td className="font-medium text-charcoal-ink">{zone.name}</Td>
                 <Td className="max-w-xs text-xs text-muted-stone">{zone.districts.join(', ')}</Td>
+                <Td className="max-w-xs text-xs text-muted-stone">
+                  {(zone.cities ?? []).length > 0 ? (zone.cities ?? []).join(', ') : 'All district'}
+                </Td>
                 <Td className="text-right">{formatNpr(zone.feeMinor)}</Td>
                 <Td className="text-right text-xs">
                   {zone.freeDeliveryThresholdMinor === null
@@ -288,6 +300,21 @@ export function DeliveryZonesPage() {
               required
               onChange={(event) => {
                 update('districts', event.target.value)
+              }}
+            />
+          </Field>
+          <Field
+            label="Cities or municipalities (optional)"
+            htmlFor="zone-cities"
+            hint="One per line. Leave blank to cover the whole district. When set, this zone only applies to matching cities and takes priority over a district-wide zone."
+          >
+            <Textarea
+              id="zone-cities"
+              value={form.cities}
+              className="min-h-24 font-mono text-xs"
+              placeholder={'Birgunj\nBirgunj Metropolitan City'}
+              onChange={(event) => {
+                update('cities', event.target.value)
               }}
             />
           </Field>

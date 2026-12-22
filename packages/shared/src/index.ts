@@ -1,5 +1,6 @@
 export * from './constants.js'
 export * from './date.js'
+export * from './delivery.js'
 export * from './envelope.js'
 export * from './errors.js'
 export * from './money.js'

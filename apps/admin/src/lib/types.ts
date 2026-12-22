@@ -239,6 +239,7 @@ export interface DeliveryZone {
   id: string
   name: string
   districts: string[]
+  cities: string[]
   feeMinor: number
   freeDeliveryThresholdMinor: number | null
   codEnabled: boolean

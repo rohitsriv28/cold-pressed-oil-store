@@ -108,6 +108,19 @@ for (const category of categories) {
 
 const zones = [
   {
+    name: 'Birgunj Metropolitan City',
+    districts: ['Parsa'],
+    cities: [
+      'Birgunj',
+      'Birganj',
+      'Birgunj Metropolitan City',
+      'Birgunj Municipality',
+      'Birgunj Nagar Palika',
+    ],
+    feeMinor: 0,
+    estimatedDays: '1-2',
+  },
+  {
     name: 'Kathmandu Valley',
     districts: ['Kathmandu', 'Lalitpur', 'Bhaktapur'],
     feeMinor: 10_000,
@@ -163,7 +176,7 @@ const pages = [
     title: 'Shipping and delivery',
     type: 'POLICY',
     body: [
-      'We deliver across Nepal through our courier partners. Delivery charges and free-delivery thresholds depend on the district and are shown at checkout before you order.',
+      'We deliver across Nepal through our courier partners, with free delivery inside Birgunj Metropolitan City. Elsewhere, delivery charges and free-delivery thresholds depend on the district and are shown at checkout before you order.',
       'Orders are usually dispatched within one to two business days. Delivery estimates are shown at checkout and are confirmed by phone when your order is packed.',
       'Placeholder policy. Confirm courier partners, dispatch cut-offs, remote-area surcharges and timelines, then update this page through the admin panel.',
     ].join('\n\n'),
@@ -215,7 +228,7 @@ const faqs = [
   {
     question: 'Where do you deliver and what does it cost?',
     answer:
-      'We deliver across Nepal. The delivery fee and free-delivery threshold for your district are shown at checkout before payment. Placeholder answer - confirm zones and fees.',
+      'We deliver across Nepal. Delivery is free within Birgunj Metropolitan City; a delivery fee applies elsewhere in Madhesh and other serviceable districts, and free-delivery thresholds are shown at checkout before payment. Placeholder answer - confirm zones and fees.',
     displayOrder: 2,
   },
   {

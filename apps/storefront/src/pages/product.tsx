@@ -293,7 +293,8 @@ export function ProductPage() {
               <div>
                 <dt className="font-medium text-charcoal-ink">Delivered across Nepal</dt>
                 <dd className="text-xs text-muted-stone">
-                  Cash on delivery. Charges and free-delivery threshold shown at checkout.
+                  Cash on delivery. Free inside Birgunj Metropolitan City; charges and thresholds
+                  shown at checkout.
                 </dd>
               </div>
             </div>

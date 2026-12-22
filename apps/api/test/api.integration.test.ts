@@ -120,6 +120,7 @@ describe('checkout and inventory', () => {
 
     expect(response.status).toBe(201)
     expect(response.body.data.order.orderNumber).toMatch(/^SW-\d{8}-\d{4}$/)
+    expect(response.body.data.order.deliveryZoneName).toBe('Madhesh')
     expect(response.body.data.order.totals).toEqual({
       subtotalMinor: 90_000,
       discountMinor: 0,
@@ -148,6 +149,85 @@ describe('checkout and inventory', () => {
 
     expect(conflicting.status).toBe(409)
     expect(conflicting.body.error.code).toBe('IDEMPOTENCY_CONFLICT')
+  })
+
+  it('gives free delivery within Birgunj municipality and keeps the district fee elsewhere', async () => {
+    const base = checkoutPayload(fixtures.variantId, 1)
+    const baseAddress = base.address as Record<string, unknown>
+
+    for (const city of ['Birgunj', '  birgunj   metropolitan city  ']) {
+      const response = await request(app)
+        .post('/api/v1/orders')
+        .send({ ...base, address: { ...baseAddress, city } })
+
+      expect(response.status).toBe(201)
+      expect(response.body.data.order.deliveryZoneName).toBe('Birgunj Metropolitan City')
+      expect(response.body.data.order.totals.deliveryFeeMinor).toBe(0)
+      expect(response.body.data.order.totals.totalMinor).toBe(45_000)
+    }
+
+    const elsewhere = await request(app)
+      .post('/api/v1/orders')
+      .send({ ...base, address: { ...baseAddress, city: 'Parsagadhi' } })
+
+    expect(elsewhere.status).toBe(201)
+    expect(elsewhere.body.data.order.deliveryZoneName).toBe('Madhesh')
+    expect(elsewhere.body.data.order.totals.deliveryFeeMinor).toBe(15_000)
+    expect(elsewhere.body.data.order.totals.totalMinor).toBe(60_000)
+
+    const zones = await request(app).get('/api/v1/delivery/zones')
+    expect(zones.status).toBe(200)
+
+    const birgunj = (zones.body.data as Array<{ name: string; cities: string[] }>).find(
+      (zone) => zone.name === 'Birgunj Metropolitan City',
+    )
+    expect(birgunj?.cities).toContain('Birgunj Municipality')
+  })
+
+  it('lets the owner create and update a city-targeted delivery zone', async () => {
+    const token = await ownerToken()
+    const name = `Lalitpur City ${Date.now()}`
+    const created = await request(app)
+      .post('/api/v1/admin/delivery-zones')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name,
+        districts: ['Lalitpur'],
+        cities: ['Lalitpur', 'Lalitpur Metropolitan City'],
+        feeMinor: 5_000,
+        freeDeliveryThresholdMinor: 200_000,
+        estimatedDays: '1-2',
+      })
+
+    expect(created.status).toBe(201)
+    const id = created.body.data.id as string
+
+    const updated = await request(app)
+      .patch(`/api/v1/admin/delivery-zones/${id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name,
+        districts: ['Lalitpur'],
+        cities: ['Lalitpur', 'Patan'],
+        feeMinor: 0,
+        freeDeliveryThresholdMinor: null,
+        estimatedDays: '1-2',
+        codEnabled: true,
+        isActive: true,
+      })
+
+    expect(updated.status).toBe(200)
+
+    const zones = await request(app)
+      .get('/api/v1/admin/delivery-zones')
+      .set('Authorization', `Bearer ${token}`)
+    const zone = (zones.body.data as Array<Record<string, unknown>>).find(
+      (entry) => entry.id === id,
+    )
+
+    expect(zone?.cities).toEqual(['Lalitpur', 'Patan'])
+    expect(zone?.feeMinor).toBe(0)
+    expect(zone?.freeDeliveryThresholdMinor).toBeNull()
   })
 
   it('rejects orders outside a delivery zone and above the COD limit', async () => {

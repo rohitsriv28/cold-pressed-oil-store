@@ -138,8 +138,8 @@ export function CartPage() {
           </Link>
 
           <p className="mt-4 text-xs leading-relaxed text-muted-stone">
-            Pay cash when your order arrives. Free delivery applies above the threshold for your
-            district.
+            Pay cash when your order arrives. Free delivery inside Birgunj Metropolitan City;
+            elsewhere, free delivery applies above your district&apos;s threshold.
           </p>
         </aside>
       </div>

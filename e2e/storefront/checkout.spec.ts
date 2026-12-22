@@ -65,6 +65,25 @@ test.describe('storefront checkout', () => {
     await expect(page.getByText(fullName).first()).toBeVisible()
   })
 
+  test('checkout shows free delivery inside Birgunj Metropolitan City', async ({ page }) => {
+    await page.goto('/shop')
+    await page.getByRole('link', { name: 'Groundnut Oil', exact: true }).click()
+    await page.getByRole('button', { name: /500 ml/ }).click()
+    await page.getByRole('button', { name: /Add to cart/ }).click()
+
+    await page.getByRole('link', { name: 'Cart, 1 items' }).click()
+    await page.getByRole('link', { name: /Continue to checkout/ }).click()
+    await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
+
+    await page.getByLabel('District').fill('Parsa')
+    await page.getByLabel('City or municipality').fill('Birgunj')
+
+    await expect(
+      page.getByText(/Birgunj Metropolitan City .* 1-2 days .* Free delivery/),
+    ).toBeVisible()
+    await expect(page.getByText('Free', { exact: true })).toBeVisible()
+  })
+
   test('an empty cart redirects checkout to the catalogue', async ({ page }) => {
     await page.goto('/checkout')
     await expect(page.getByText('Your cart is empty.')).toBeVisible()

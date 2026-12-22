@@ -7,6 +7,7 @@ import {
   businessDateKey,
   CUSTOMER_CANCELLABLE_ORDER_STATUSES,
   normalizeNepalPhone,
+  resolveDeliveryZone,
 } from '@swarika/shared'
 import { Types } from 'mongoose'
 import { AppError } from '../http/errors.ts'
@@ -147,15 +148,18 @@ export async function placeOrder(
   }
 
   const district = input.address.district.trim().toLowerCase()
-  const zone = await DeliveryZoneModel.findOne({
+  const zones = await DeliveryZoneModel.find({
     isActive: true,
     districts: {
       $elemMatch: { $regex: `^${district.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
     },
   })
+    .sort({ feeMinor: 1, name: 1 })
+    .lean()
+  const zone = resolveDeliveryZone(zones, input.address.district, input.address.city)
 
   if (zone === null) {
-    throw AppError.notServiceable('We do not deliver to this district yet.')
+    throw AppError.notServiceable('We do not deliver to this district or city yet.')
   }
 
   if (!zone.codEnabled) {

@@ -11,8 +11,9 @@ const idSchema = z.object({ id: z.string().regex(/^[a-f\d]{24}$/i) })
 const zoneSchema = z.object({
   name: z.string().trim().min(2).max(120),
   districts: z.array(z.string().trim().min(2).max(80)).min(1),
+  cities: z.array(z.string().trim().min(2).max(80)).max(100).optional(),
   feeMinor: z.coerce.number().int().min(0),
-  freeDeliveryThresholdMinor: z.coerce.number().int().min(0).optional(),
+  freeDeliveryThresholdMinor: z.union([z.null(), z.coerce.number().int().min(0)]).optional(),
   codEnabled: z.boolean().optional(),
   estimatedDays: z.string().trim().max(60).optional(),
   isActive: z.boolean().optional(),
@@ -31,6 +32,7 @@ export function createAdminDeliveryRouter(): Router {
           id: zone._id.toString(),
           name: zone.name,
           districts: zone.districts,
+          cities: zone.cities ?? [],
           feeMinor: zone.feeMinor,
           freeDeliveryThresholdMinor: zone.freeDeliveryThresholdMinor ?? null,
           codEnabled: zone.codEnabled,

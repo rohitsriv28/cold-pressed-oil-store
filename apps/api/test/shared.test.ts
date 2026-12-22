@@ -6,6 +6,7 @@ import {
   money,
   normalizeNepalPhone,
   percentageOf,
+  resolveDeliveryZone,
   toPagination,
 } from '@swarika/shared'
 import { describe, expect, it } from 'vitest'
@@ -50,6 +51,43 @@ describe('shared pagination helpers', () => {
 
   it('converts query values to skip/limit', () => {
     expect(toPagination({ page: 3, limit: 10 })).toEqual({ page: 3, limit: 10, skip: 20 })
+  })
+})
+
+describe('shared delivery zone resolution', () => {
+  const zones = [
+    {
+      name: 'Madhesh',
+      districts: ['Parsa', 'Bara'],
+      cities: [],
+      feeMinor: 15_000,
+    },
+    {
+      name: 'Birgunj Metropolitan City',
+      districts: ['Parsa'],
+      cities: ['Birgunj', 'Birgunj Metropolitan City'],
+      feeMinor: 0,
+    },
+  ]
+
+  it('prefers a city-targeted zone over the district-wide zone', () => {
+    expect(resolveDeliveryZone(zones, 'Parsa', 'Birgunj')?.name).toBe('Birgunj Metropolitan City')
+    expect(resolveDeliveryZone(zones, 'parsa', 'BIRGUNJ METROPOLITAN CITY')?.feeMinor).toBe(0)
+  })
+
+  it('falls back to the district-wide zone for other or missing cities', () => {
+    expect(resolveDeliveryZone(zones, 'Parsa', 'Parsagadhi')?.name).toBe('Madhesh')
+    expect(resolveDeliveryZone(zones, 'Parsa', '')?.name).toBe('Madhesh')
+    expect(resolveDeliveryZone(zones, 'Parsa', null)?.feeMinor).toBe(15_000)
+    expect(resolveDeliveryZone(zones, 'Bara', undefined)?.feeMinor).toBe(15_000)
+  })
+
+  it('treats a missing cities field as covering the whole district and rejects unknown places', () => {
+    const legacy = [{ name: 'Koshi', districts: ['Sunsari'], feeMinor: 20_000 }]
+
+    expect(resolveDeliveryZone(legacy, 'Sunsari', 'Itahari')?.name).toBe('Koshi')
+    expect(resolveDeliveryZone(zones, 'Mustang', 'Jomsom')).toBeNull()
+    expect(resolveDeliveryZone(zones, '', 'Birgunj')).toBeNull()
   })
 })
 

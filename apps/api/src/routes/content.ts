@@ -151,6 +151,7 @@ export function createDeliveryRouter(): Router {
           id: zone._id.toString(),
           name: zone.name,
           districts: zone.districts,
+          cities: zone.cities ?? [],
           feeMinor: zone.feeMinor,
           freeDeliveryThresholdMinor: zone.freeDeliveryThresholdMinor ?? null,
           codEnabled: zone.codEnabled,
