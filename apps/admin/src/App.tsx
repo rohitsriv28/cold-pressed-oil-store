@@ -1,49 +1,73 @@
-const sections = [
-  'Dashboard',
-  'Products',
-  'Inventory',
-  'Orders',
-  'Customers',
-  'Content',
-  'Promotions',
-  'Reviews',
-  'Analytics',
-]
+import type { ReactNode } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { AdminLayout } from '@/components/layout'
+import { PageSpinner } from '@/components/ui'
+import { useAuth } from '@/context/AuthContext'
+import { AnalyticsPage } from '@/pages/analytics'
+import { CategoriesPage } from '@/pages/categories'
+import { ContentPageAdmin } from '@/pages/content'
+import { CustomerDetailPage, CustomersPage } from '@/pages/customers'
+import { DashboardPage } from '@/pages/dashboard'
+import { DeliveryZonesPage } from '@/pages/delivery'
+import { EnquiriesPage } from '@/pages/enquiries'
+import { InventoryPage } from '@/pages/inventory'
+import { LoginPage } from '@/pages/login'
+import { OrderDetailPage, OrdersPage } from '@/pages/orders'
+import { ProductFormPage, ProductsPage } from '@/pages/products'
+import { PromotionsPage } from '@/pages/promotions'
+import { ReviewsPage } from '@/pages/reviews'
+import { SettingsPage } from '@/pages/settings'
 
-const cards = ['Orders today', 'Low stock', 'Pending reviews']
+function ProtectedRoute({ children }: { children: ReactNode }) {
+  const { owner, initialising } = useAuth()
 
-function App() {
-  return (
-    <div className="flex min-h-screen bg-warm-ivory text-charcoal-ink">
-      <aside className="hidden w-56 shrink-0 bg-deep-forest p-5 text-white sm:block">
-        <p className="font-display text-lg">Swarika</p>
-        <p className="mt-1 text-xs uppercase tracking-widest text-soft-sage">Admin</p>
-        <nav className="mt-6 flex flex-col gap-1 text-sm">
-          {sections.map((section) => (
-            <span key={section} className="rounded-control px-3 py-2 text-white/80">
-              {section}
-            </span>
-          ))}
-        </nav>
-      </aside>
+  if (initialising) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-warm-ivory">
+        <PageSpinner label="Checking your session" />
+      </div>
+    )
+  }
 
-      <main className="flex-1 p-8">
-        <h1 className="font-display text-3xl text-deep-forest">Dashboard</h1>
-        <p className="mt-2 text-sm text-muted-stone">
-          Admin foundation. Operational screens arrive in later phases.
-        </p>
+  if (owner === null) {
+    return <Navigate to="/login" replace />
+  }
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          {cards.map((label) => (
-            <div key={label} className="rounded-card border border-soft-border bg-white p-5">
-              <p className="text-xs uppercase tracking-wide text-muted-stone">{label}</p>
-              <p className="mt-2 font-display text-2xl text-botanical-olive">&mdash;</p>
-            </div>
-          ))}
-        </div>
-      </main>
-    </div>
-  )
+  return <>{children}</>
 }
 
-export default App
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route
+          element={
+            <ProtectedRoute>
+              <AdminLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route index element={<DashboardPage />} />
+          <Route path="orders" element={<OrdersPage />} />
+          <Route path="orders/:id" element={<OrderDetailPage />} />
+          <Route path="products" element={<ProductsPage />} />
+          <Route path="products/new" element={<ProductFormPage />} />
+          <Route path="products/:id/edit" element={<ProductFormPage />} />
+          <Route path="categories" element={<CategoriesPage />} />
+          <Route path="inventory" element={<InventoryPage />} />
+          <Route path="customers" element={<CustomersPage />} />
+          <Route path="customers/:id" element={<CustomerDetailPage />} />
+          <Route path="reviews" element={<ReviewsPage />} />
+          <Route path="promotions" element={<PromotionsPage />} />
+          <Route path="content" element={<ContentPageAdmin />} />
+          <Route path="delivery-zones" element={<DeliveryZonesPage />} />
+          <Route path="enquiries" element={<EnquiriesPage />} />
+          <Route path="analytics" element={<AnalyticsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  )
+}

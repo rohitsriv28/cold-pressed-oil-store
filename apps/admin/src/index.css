@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /*
   Botanical Heritage design tokens (DESIGN.md §14).
@@ -22,8 +22,8 @@
   --color-error: #a63d35;
   --color-info: #315f7a;
 
-  --font-display: "DM Serif Display", Georgia, serif;
-  --font-body: "DM Sans", Arial, sans-serif;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'DM Sans', Arial, sans-serif;
 
   --radius-control: 0.625rem;
   --radius-card: 1rem;

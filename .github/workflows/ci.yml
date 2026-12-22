@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Format, lint, typecheck, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Integration tests use MONGODB_URI_TEST, fall back to MONGODB_URI with a
+      # `_test` suffix, and finally to an in-memory replica set. Point this
+      # secret at a dedicated test database, never production.
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check formatting
+        run: bun run format:check
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Unit and integration tests
+        run: bun run test
+
+      - name: Production build
+        run: bun run build
+
+  e2e:
+    name: End-to-end
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # A dedicated database with the seed applied. Leave the secret unset to
+      # skip the browser suite while keeping the rest of CI green.
+      MONGODB_URI: ${{ secrets.MONGODB_URI }}
+      OWNER_PHONE: ${{ secrets.E2E_OWNER_PHONE || '9800000001' }}
+      OWNER_PASSWORD: ${{ secrets.E2E_OWNER_PASSWORD || 'Swarika-Owner-2026!' }}
+      E2E_OWNER_PHONE: ${{ secrets.E2E_OWNER_PHONE || '9800000001' }}
+      E2E_OWNER_PASSWORD: ${{ secrets.E2E_OWNER_PASSWORD || 'Swarika-Owner-2026!' }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Seed the end-to-end database
+        if: env.MONGODB_URI != ''
+        run: bun run seed
+
+      - name: Install Playwright Chromium
+        if: env.MONGODB_URI != ''
+        run: bunx playwright install --with-deps chromium
+
+      - name: Run the end-to-end suite
+        if: env.MONGODB_URI != ''
+        run: bun run test:e2e
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
