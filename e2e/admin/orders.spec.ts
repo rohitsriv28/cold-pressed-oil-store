@@ -46,6 +46,15 @@ test.describe('admin order operations', () => {
     await expect(page.getByText('Order marked confirmed.')).toBeVisible()
     await expect(page.getByText('Confirmed', { exact: true }).first()).toBeVisible()
 
+    // Recording cash posts to /payment (not PATCH) and marks the order collected.
+    await page.getByRole('button', { name: 'Record payment' }).click()
+    const paymentDialog = page.getByRole('dialog', { name: 'Record a cash payment' })
+    await paymentDialog.getByLabel('Amount received (NPR)').fill('550')
+    await paymentDialog.getByRole('button', { name: 'Record payment' }).click()
+    await expect(page.getByText('Payment recorded.')).toBeVisible()
+    await expect(page.getByText('collected', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Record payment' })).toHaveCount(0)
+
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: /Invoice/ }).click()
     const file = await download

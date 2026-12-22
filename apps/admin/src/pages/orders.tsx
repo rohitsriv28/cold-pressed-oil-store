@@ -22,7 +22,7 @@ import {
   Th,
 } from '@/components/ui'
 import { useToast } from '@/context/ToastContext'
-import { ApiError, downloadInvoice, patchBody, request } from '@/lib/api'
+import { ApiError, downloadInvoice, jsonBody, patchBody, request } from '@/lib/api'
 import {
   formatBusinessDate,
   formatBusinessDateTime,
@@ -364,7 +364,7 @@ export function OrderDetailPage() {
     try {
       await request(
         `/admin/orders/${order.id}/payment`,
-        patchBody({
+        jsonBody({
           amountMinor,
           ...(paymentNote.trim().length === 0 ? {} : { note: paymentNote.trim() }),
         }),
