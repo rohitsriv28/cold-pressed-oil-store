@@ -37,10 +37,11 @@ export function orderStatusTone(status: string): string {
     case 'RETURNED':
       return 'bg-error/10 text-error border-error/20'
     case 'DELIVERY_FAILED':
+    case 'AWAITING_CONFIRMATION':
       return 'bg-warning/10 text-warning border-warning/20'
     case 'SHIPPED':
       return 'bg-info/10 text-info border-info/20'
     default:
-      return 'bg-harvest-amber/10 text-warning border-harvest-amber/20'
+      return 'bg-paper-deep text-charcoal-ink border-soft-border'
   }
 }

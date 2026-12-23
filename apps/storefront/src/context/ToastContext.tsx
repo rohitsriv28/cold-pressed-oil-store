@@ -23,9 +23,9 @@ const ICONS = {
 }
 
 const TONES: Record<ToastTone, string> = {
-  success: 'border-success/30 bg-success/10 text-success',
-  error: 'border-error/30 bg-error/10 text-error',
-  info: 'border-info/30 bg-info/10 text-info',
+  success: 'border-success/30 text-success',
+  error: 'border-error/30 text-error',
+  info: 'border-info/30 text-info',
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -65,17 +65,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           return (
             <div
               key={toast.id}
-              className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card border px-4 py-3 text-sm shadow-lg ${TONES[toast.tone]}`}
+              className={`animate-menu pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card border bg-paper px-4 py-3 text-sm shadow-[0_8px_24px_rgba(38,43,39,0.10)] ${TONES[toast.tone]}`}
               role="status"
             >
               <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-              <p className="flex-1 text-charcoal-ink">{toast.message}</p>
+              <p className="flex-1 leading-relaxed text-charcoal-ink">{toast.message}</p>
               <button
                 type="button"
                 onClick={() => {
                   dismiss(toast.id)
                 }}
-                className="rounded p-1 text-muted-stone hover:text-charcoal-ink"
+                className="rounded-control p-1 text-muted-stone transition-colors duration-150 ease-out-soft hover:text-charcoal-ink"
                 aria-label="Dismiss notification"
               >
                 <FiX aria-hidden className="h-4 w-4" />

@@ -1,7 +1,7 @@
 import type { Order } from '@/lib/types'
 import { useEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { FiCheckCircle, FiCopy, FiPackage } from 'react-icons/fi'
+import { FiCheckCircle, FiCopy } from 'react-icons/fi'
 import { OrderStatusBadge } from '@/components/order'
 import { buttonStyles } from '@/components/ui'
 import { useToast } from '@/context/ToastContext'
@@ -35,13 +35,10 @@ export function OrderConfirmationPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6">
-      <div className="rounded-panel border border-success/20 bg-white p-6 text-center sm:p-10">
-        <FiCheckCircle aria-hidden className="mx-auto h-12 w-12 text-success" />
-        <p className="mt-4 text-xs font-semibold uppercase tracking-[0.22em] text-harvest-amber">
-          Order placed
-        </p>
-        <h1 className="mt-2 font-display text-4xl text-deep-forest">
+    <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <div className="rounded-panel border border-soft-border bg-paper p-6 text-center sm:p-10">
+        <FiCheckCircle aria-hidden className="mx-auto h-10 w-10 text-success" />
+        <h1 className="mt-5 font-display text-4xl leading-tight text-deep-forest">
           Thank you, {order.address.fullName.split(' ')[0]}.
         </h1>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-stone">
@@ -50,12 +47,14 @@ export function OrderConfirmationPage() {
         </p>
 
         <div className="mx-auto mt-6 max-w-sm rounded-card border border-soft-border bg-warm-ivory px-5 py-4">
-          <p className="text-xs uppercase tracking-wide text-muted-stone">Order number</p>
+          <p className="text-xs text-muted-stone">Order number</p>
           <div className="mt-1 flex items-center justify-center gap-2">
-            <p className="font-display text-2xl text-deep-forest">{order.orderNumber}</p>
+            <p className="font-display text-2xl tabular-nums text-deep-forest">
+              {order.orderNumber}
+            </p>
             <button
               type="button"
-              className="rounded p-1 text-muted-stone hover:text-botanical-olive"
+              className="rounded-control p-1.5 text-muted-stone transition-colors duration-150 ease-out-soft hover:text-botanical-olive"
               aria-label="Copy order number"
               onClick={() => {
                 void navigator.clipboard.writeText(order.orderNumber).then(() => {
@@ -73,14 +72,16 @@ export function OrderConfirmationPage() {
           <OrderStatusBadge status={order.status} />
           <span className="text-sm text-muted-stone">
             Total{' '}
-            <strong className="text-charcoal-ink">{formatNpr(order.totals.totalMinor)}</strong> ·
-            cash on delivery
+            <strong className="font-medium tabular-nums text-charcoal-ink">
+              {formatNpr(order.totals.totalMinor)}
+            </strong>{' '}
+            · cash on delivery
           </span>
         </div>
 
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link to={`/track?order=${order.orderNumber}`} className={buttonStyles('primary')}>
-            <FiPackage aria-hidden /> Track this order
+            Track this order
           </Link>
           <Link to="/shop" className={buttonStyles('secondary')}>
             Continue shopping

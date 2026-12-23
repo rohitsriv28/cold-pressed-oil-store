@@ -1,6 +1,6 @@
 import type { Product } from '@/lib/types'
 import { Link } from 'react-router'
-import { FiShoppingBag, FiStar } from 'react-icons/fi'
+import { FiMinus, FiPlus, FiStar } from 'react-icons/fi'
 import { formatNpr } from '@/lib/format'
 
 export function ProductImage({
@@ -34,20 +34,23 @@ export function RatingStars({
   count?: number
   size?: 'sm' | 'md'
 }) {
-  const starClass = size === 'md' ? 'h-4 w-4' : 'h-3.5 w-3.5'
-
   return (
-    <span className="inline-flex items-center gap-1" aria-label={`Rated ${rating} out of 5`}>
+    <span
+      className={`inline-flex items-center ${size === 'md' ? 'gap-1.5' : 'gap-1'}`}
+      aria-label={`Rated ${rating} out of 5`}
+    >
       <span className="flex text-harvest-amber" aria-hidden>
         {[1, 2, 3, 4, 5].map((star) => (
           <FiStar
             key={star}
-            className={starClass}
+            className="h-4 w-4"
             fill={star <= Math.round(rating) ? 'currentColor' : 'none'}
           />
         ))}
       </span>
-      {count !== undefined ? <span className="text-xs text-muted-stone">({count})</span> : null}
+      {count !== undefined ? (
+        <span className="text-xs tabular-nums text-muted-stone">({count})</span>
+      ) : null}
     </span>
   )
 }
@@ -60,27 +63,23 @@ export function ProductCard({ product }: { product: Product }) {
   )
 
   return (
-    <article className="group flex h-full flex-col overflow-hidden rounded-card border border-soft-border bg-white transition hover:-translate-y-0.5 hover:shadow-md">
+    <article className="group flex h-full flex-col">
       <Link
         to={`/products/${product.slug}`}
-        className="relative block aspect-square overflow-hidden bg-warm-ivory"
+        className="relative block aspect-square overflow-hidden bg-paper-deep/45"
       >
-        <ProductImage
-          src={image?.url}
-          alt={image?.alt ?? product.name}
-          className="transition duration-500 group-hover:scale-105"
-        />
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        <ProductImage src={image?.url} alt={image?.alt ?? product.name} />
+        <div className="absolute left-3 top-3 flex flex-wrap gap-2">
           {product.badges.slice(0, 2).map((badge) => (
             <span
               key={badge}
-              className="rounded-full bg-warm-ivory/95 px-2.5 py-1 text-[11px] font-medium text-botanical-olive shadow-sm"
+              className="rounded-[4px] border border-soft-border/70 bg-warm-ivory/95 px-2 py-1 text-xs font-medium text-charcoal-ink"
             >
               {badge}
             </span>
           ))}
           {hasDiscount ? (
-            <span className="rounded-full bg-terracotta px-2.5 py-1 text-[11px] font-medium text-white shadow-sm">
+            <span className="rounded-[4px] bg-terracotta px-2 py-1 text-xs font-medium text-white">
               Offer
             </span>
           ) : null}
@@ -92,34 +91,31 @@ export function ProductCard({ product }: { product: Product }) {
         ) : null}
       </Link>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
+      <div className="flex flex-1 flex-col gap-2 border-t border-soft-border pt-4">
         {product.category !== null ? (
-          <p className="text-[11px] uppercase tracking-[0.14em] text-muted-stone">
-            {product.category.name}
-          </p>
+          <p className="text-xs text-muted-stone">{product.category.name}</p>
         ) : null}
-        <h3 className="font-display text-lg leading-snug text-deep-forest">
-          <Link to={`/products/${product.slug}`} className="hover:text-botanical-olive">
+        <h3 className="font-display text-xl leading-snug text-deep-forest">
+          <Link
+            to={`/products/${product.slug}`}
+            className="transition-colors duration-150 ease-out-soft group-hover:text-botanical-olive"
+          >
             {product.name}
           </Link>
         </h3>
-        <p className="line-clamp-2 text-xs leading-relaxed text-muted-stone">
+        <p className="line-clamp-2 text-sm leading-relaxed text-muted-stone">
           {product.shortDescription}
         </p>
 
         <div className="mt-auto flex items-end justify-between gap-2 pt-2">
-          <div>
-            <p className="text-[11px] text-muted-stone">From</p>
-            <p className="text-sm font-semibold text-charcoal-ink">
-              {formatNpr(product.priceFromMinor)}
-            </p>
-          </div>
+          <p className="text-sm text-charcoal-ink">
+            <span className="text-muted-stone">From </span>
+            <span className="font-medium tabular-nums">{formatNpr(product.priceFromMinor)}</span>
+          </p>
           {product.ratingCount > 0 ? (
             <RatingStars rating={product.ratingAverage} count={product.ratingCount} />
           ) : (
-            <span className="inline-flex items-center gap-1 text-xs text-muted-stone">
-              <FiShoppingBag aria-hidden /> New
-            </span>
+            <span className="text-xs text-muted-stone">New</span>
           )}
         </div>
       </div>
@@ -138,18 +134,21 @@ export function QuantityStepper({
   onChange: (value: number) => void
   label?: string
 }) {
+  const buttonClass =
+    'inline-flex h-10 w-10 items-center justify-center text-charcoal-ink transition-colors duration-150 ease-out-soft hover:bg-botanical-olive/5 hover:text-botanical-olive disabled:cursor-not-allowed disabled:text-muted-stone/50'
+
   return (
-    <div className="inline-flex items-center rounded-control border border-soft-border bg-white">
+    <div className="inline-flex items-center rounded-control border border-soft-border bg-paper">
       <button
         type="button"
-        className="px-3 py-2 text-lg leading-none text-botanical-olive disabled:text-soft-sage"
+        className={buttonClass}
         onClick={() => {
           onChange(value - 1)
         }}
         disabled={value <= 1}
         aria-label="Decrease quantity"
       >
-        -
+        <FiMinus aria-hidden className="h-4 w-4" />
       </button>
       <input
         type="number"
@@ -161,18 +160,18 @@ export function QuantityStepper({
           const next = Number(event.target.value)
           onChange(Number.isFinite(next) ? Math.min(Math.max(next, 1), Math.max(max, 1)) : 1)
         }}
-        className="w-12 appearance-none border-x border-soft-border bg-transparent py-2 text-center text-sm focus:outline-none"
+        className="h-10 w-10 appearance-none border-x border-soft-border bg-transparent text-center text-sm tabular-nums focus:outline-none"
       />
       <button
         type="button"
-        className="px-3 py-2 text-lg leading-none text-botanical-olive disabled:text-soft-sage"
+        className={buttonClass}
         onClick={() => {
           onChange(value + 1)
         }}
         disabled={value >= max}
         aria-label="Increase quantity"
       >
-        +
+        <FiPlus aria-hidden className="h-4 w-4" />
       </button>
     </div>
   )

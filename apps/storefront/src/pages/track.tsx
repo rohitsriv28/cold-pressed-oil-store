@@ -1,9 +1,8 @@
 import type { Order } from '@/lib/types'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { FiSearch } from 'react-icons/fi'
 import { OrderSummary } from '@/components/order'
-import { Alert, Button, buttonStyles, Field, Input } from '@/components/ui'
+import { Alert, Button, Field, Input } from '@/components/ui'
 import { useAuth } from '@/context/AuthContext'
 import { ApiError, request } from '@/lib/api'
 import { usePageMeta } from '@/lib/usePageMeta'
@@ -51,12 +50,11 @@ export function TrackOrderPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-harvest-amber">
-        Order tracking
-      </p>
-      <h1 className="mt-1 font-display text-4xl text-deep-forest">Where is my oil?</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-stone">
+    <div className="mx-auto w-full max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="font-display text-4xl leading-tight text-deep-forest sm:text-5xl">
+        Where is my oil?
+      </h1>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-stone">
         Enter the order number from your confirmation and the mobile number used at checkout. We
         match both before showing any details.
       </p>
@@ -65,7 +63,7 @@ export function TrackOrderPage() {
         onSubmit={(event) => {
           void lookup(event)
         }}
-        className="mt-6 rounded-card border border-soft-border bg-white p-5"
+        className="mt-6 rounded-card border border-soft-border bg-paper p-5 sm:p-6"
       >
         <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <Field
@@ -97,7 +95,7 @@ export function TrackOrderPage() {
             />
           </Field>
           <Button type="submit" loading={loading}>
-            <FiSearch aria-hidden /> Track
+            Track
           </Button>
         </div>
       </form>
@@ -109,12 +107,15 @@ export function TrackOrderPage() {
       ) : null}
 
       {order !== null ? (
-        <div className="mt-8 rounded-panel border border-soft-border bg-white/60 p-5 sm:p-6">
+        <div className="mt-8 rounded-panel border border-soft-border bg-paper p-5 sm:p-6">
           <OrderSummary order={order} allowActions={false} />
           {user !== null ? (
             <p className="mt-4 text-xs text-muted-stone">
               This order is also available in{' '}
-              <Link to="/account" className={buttonStyles('ghost', '!px-0 !py-0 text-xs')}>
+              <Link
+                to="/account"
+                className="font-medium text-botanical-olive underline underline-offset-2"
+              >
                 your account
               </Link>
               .
@@ -122,9 +123,9 @@ export function TrackOrderPage() {
           ) : null}
         </div>
       ) : (
-        <div className="mt-8 rounded-card border border-dashed border-soft-border bg-white/50 p-5 text-sm text-muted-stone">
+        <div className="mt-8 rounded-card border border-dashed border-soft-border bg-paper/60 p-5 text-sm text-muted-stone">
           <p className="font-medium text-charcoal-ink">Lost your order number?</p>
-          <p className="mt-1">
+          <p className="mt-1 leading-relaxed">
             It is in the confirmation shown after checkout and in the invoice attached to your
             delivery. If you cannot find it,{' '}
             <Link

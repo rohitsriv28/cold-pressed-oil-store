@@ -54,11 +54,8 @@ export function ContentPageView({ slug: fixedSlug }: { slug?: string }) {
     .filter((paragraph) => paragraph.trim().length > 0)
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-harvest-amber">
-        {page.data.type}
-      </p>
-      <h1 className="mt-2 font-display text-4xl leading-tight text-deep-forest sm:text-5xl">
+    <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <h1 className="font-display text-4xl leading-tight text-deep-forest sm:text-5xl">
         {page.data.title}
       </h1>
       <div className="mt-6 space-y-4 text-sm leading-relaxed text-charcoal-ink/85 sm:text-base">
@@ -88,12 +85,11 @@ export function FaqPage() {
   })
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-harvest-amber">
-        Questions
-      </p>
-      <h1 className="mt-2 font-display text-4xl text-deep-forest">Good to know</h1>
-      <p className="mt-2 text-sm text-muted-stone">
+    <div className="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
+      <h1 className="font-display text-4xl leading-tight text-deep-forest sm:text-5xl">
+        Good to know
+      </h1>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-stone">
         Still unsure?{' '}
         <Link
           to="/contact"
@@ -112,7 +108,7 @@ export function FaqPage() {
         ) : (faqs.data ?? []).length === 0 ? (
           <EmptyState title="No questions published yet" />
         ) : (
-          <ul className="divide-y divide-soft-border rounded-card border border-soft-border bg-white">
+          <ul className="divide-y divide-soft-border rounded-card border border-soft-border bg-paper">
             {(faqs.data ?? []).map((faq) => {
               const expanded = open === faq.id
 
@@ -120,7 +116,7 @@ export function FaqPage() {
                 <li key={faq.id}>
                   <button
                     type="button"
-                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-150 ease-out-soft hover:bg-botanical-olive/5"
                     onClick={() => {
                       setOpen(expanded ? null : faq.id)
                     }}
@@ -129,7 +125,7 @@ export function FaqPage() {
                     <span className="text-sm font-medium text-charcoal-ink">{faq.question}</span>
                     <FiChevronDown
                       aria-hidden
-                      className={`h-4 w-4 shrink-0 text-muted-stone transition ${expanded ? 'rotate-180' : ''}`}
+                      className={`h-4 w-4 shrink-0 text-muted-stone transition-transform duration-150 ease-out-soft ${expanded ? 'rotate-180' : ''}`}
                     />
                   </button>
                   {expanded ? (
@@ -203,27 +199,26 @@ export function ContactPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
-      <p className="text-xs font-semibold uppercase tracking-[0.22em] text-harvest-amber">
-        Contact
-      </p>
-      <h1 className="mt-2 font-display text-4xl text-deep-forest">Talk to us</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-stone">
+    <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+      <h1 className="font-display text-4xl leading-tight text-deep-forest sm:text-5xl">
+        Talk to us
+      </h1>
+      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-stone">
         Order questions, bulk pricing, a bottle that arrived damaged or simply a cooking tip - we
         answer every message.
       </p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
-        <div className="space-y-4 rounded-card border border-soft-border bg-white p-6 text-sm">
-          <h2 className="font-display text-xl text-deep-forest">Store details</h2>
+        <div className="space-y-4 rounded-card border border-soft-border bg-paper p-5 text-sm sm:p-6">
+          <h2 className="font-display text-xl leading-snug text-deep-forest">Store details</h2>
           {settings !== null ? (
             <ul className="space-y-3">
-              <li className="flex items-start gap-2.5">
-                <FiPhone aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-harvest-amber" />
+              <li className="flex items-start gap-3">
+                <FiPhone aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-stone" />
                 <span>
                   <a
                     href={`tel:${settings.phone}`}
-                    className="font-medium text-charcoal-ink hover:text-botanical-olive"
+                    className="font-medium text-charcoal-ink transition-colors duration-150 ease-out-soft hover:text-botanical-olive"
                   >
                     {settings.phone}
                   </a>
@@ -232,17 +227,17 @@ export function ContactPage() {
                   ) : null}
                 </span>
               </li>
-              <li className="flex items-start gap-2.5">
-                <FiMail aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-harvest-amber" />
+              <li className="flex items-start gap-3">
+                <FiMail aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-stone" />
                 <a
                   href={`mailto:${settings.email}`}
-                  className="text-charcoal-ink hover:text-botanical-olive"
+                  className="text-charcoal-ink transition-colors duration-150 ease-out-soft hover:text-botanical-olive"
                 >
                   {settings.email}
                 </a>
               </li>
-              <li className="flex items-start gap-2.5">
-                <FiMapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-harvest-amber" />
+              <li className="flex items-start gap-3">
+                <FiMapPin aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-stone" />
                 <span className="text-charcoal-ink">
                   {settings.addressLine}
                   {settings.mapUrl !== null ? (
@@ -259,7 +254,9 @@ export function ContactPage() {
               </li>
             </ul>
           ) : (
-            <p className="text-muted-stone">Store details load from the server.</p>
+            <p className="text-sm leading-relaxed text-muted-stone">
+              Contact details are unavailable right now. Please try again shortly.
+            </p>
           )}
           {settings !== null ? (
             <p className="border-t border-soft-border pt-3 text-xs text-muted-stone">
@@ -271,8 +268,8 @@ export function ContactPage() {
           </p>
         </div>
 
-        <div className="rounded-card border border-soft-border bg-white p-6">
-          <h2 className="font-display text-xl text-deep-forest">Send a message</h2>
+        <div className="rounded-card border border-soft-border bg-paper p-5 sm:p-6">
+          <h2 className="font-display text-xl leading-snug text-deep-forest">Send a message</h2>
           {sent ? (
             <div className="mt-4">
               <Alert tone="success">
@@ -449,55 +446,32 @@ export function BulkOrdersPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-harvest-amber">
-            Bulk orders
-          </p>
-          <h1 className="mt-2 font-display text-4xl leading-tight text-deep-forest sm:text-5xl">
+          <h1 className="font-display text-4xl leading-tight text-deep-forest sm:text-5xl">
             Oil by the case, quoted personally.
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-muted-stone">
             We supply shops, cafés, restaurants, hotels and festival gifting across Nepal. Tell us
             what you need and we will confirm pricing, packing and delivery in one conversation.
           </p>
-          <ul className="mt-6 space-y-3 text-sm text-charcoal-ink/85">
-            <li className="flex gap-2">
-              <span
-                aria-hidden
-                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-harvest-amber"
-              />
-              Case pricing from 12 bottles, mixed oils welcome.
-            </li>
-            <li className="flex gap-2">
-              <span
-                aria-hidden
-                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-harvest-amber"
-              />
+          <ul className="mt-6 divide-y divide-soft-border border-y border-soft-border text-sm text-charcoal-ink/85">
+            <li className="py-3">Case pricing from 12 bottles, mixed oils welcome.</li>
+            <li className="py-3">
               Custom labels and gift packing for festivals and corporate orders.
             </li>
-            <li className="flex gap-2">
-              <span
-                aria-hidden
-                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-harvest-amber"
-              />
-              Scheduled monthly delivery for regular kitchen customers.
-            </li>
-            <li className="flex gap-2">
-              <span
-                aria-hidden
-                className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-harvest-amber"
-              />
-              Cash or bank transfer on confirmed invoices.
-            </li>
+            <li className="py-3">Scheduled monthly delivery for regular kitchen customers.</li>
+            <li className="py-3">Cash or bank transfer on confirmed invoices.</li>
           </ul>
         </div>
 
-        <div className="rounded-card border border-soft-border bg-white p-6">
+        <div className="rounded-card border border-soft-border bg-paper p-5 sm:p-6">
           {sent ? (
             <>
-              <h2 className="font-display text-2xl text-deep-forest">Enquiry received</h2>
+              <h2 className="font-display text-2xl leading-snug text-deep-forest">
+                Enquiry received
+              </h2>
               <p className="mt-2 text-sm text-muted-stone">
                 Thank you. We will call you within one business day to confirm quantities and
                 pricing.
@@ -528,7 +502,9 @@ export function BulkOrdersPage() {
               }}
               className="space-y-4"
             >
-              <h2 className="font-display text-2xl text-deep-forest">Request a quote</h2>
+              <h2 className="font-display text-2xl leading-snug text-deep-forest">
+                Request a quote
+              </h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Your name" htmlFor="bulk-name" required error={error?.fields?.name}>
                   <Input
@@ -644,8 +620,8 @@ export function NotFoundPage() {
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-20 text-center sm:px-6">
-      <p className="font-display text-6xl text-harvest-amber">404</p>
-      <h1 className="mt-2 font-display text-3xl text-deep-forest">
+      <p className="font-display text-6xl text-deep-forest/20">404</p>
+      <h1 className="mt-2 font-display text-3xl leading-tight text-deep-forest">
         This page slipped off the shelf
       </h1>
       <p className="mt-3 text-sm text-muted-stone">

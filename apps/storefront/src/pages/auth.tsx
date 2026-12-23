@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { FiArrowRight } from 'react-icons/fi'
 import { Alert, Button, Field, Input } from '@/components/ui'
 import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
@@ -57,8 +56,8 @@ export function LoginPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-14 sm:px-6">
-      <h1 className="font-display text-4xl text-deep-forest">Sign in</h1>
+    <div className="mx-auto w-full max-w-md px-4 py-12 sm:px-6 sm:py-16">
+      <h1 className="font-display text-4xl leading-tight text-deep-forest">Sign in</h1>
       <p className="mt-2 text-sm text-muted-stone">
         Use the mobile number you ordered with. New here?{' '}
         <Link
@@ -74,7 +73,7 @@ export function LoginPage() {
         onSubmit={(event) => {
           void submit(event)
         }}
-        className="mt-6 space-y-4 rounded-card border border-soft-border bg-white p-6"
+        className="mt-6 space-y-4 rounded-card border border-soft-border bg-paper p-5 sm:p-6"
       >
         <Field label="Mobile number" htmlFor="login-phone" required error={error?.fields?.phone}>
           <Input
@@ -105,7 +104,7 @@ export function LoginPage() {
         {error !== null ? <Alert tone="error">{error.message}</Alert> : null}
 
         <Button type="submit" loading={submitting} className="w-full">
-          Sign in <FiArrowRight aria-hidden />
+          Sign in
         </Button>
 
         <p className="text-center text-xs text-muted-stone">
@@ -178,8 +177,8 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md px-4 py-14 sm:px-6">
-      <h1 className="font-display text-4xl text-deep-forest">Create an account</h1>
+    <div className="mx-auto w-full max-w-md px-4 py-12 sm:px-6 sm:py-16">
+      <h1 className="font-display text-4xl leading-tight text-deep-forest">Create an account</h1>
       <p className="mt-2 text-sm text-muted-stone">
         Save addresses, see your orders and review the oils you have received. Already registered?{' '}
         <Link
@@ -195,7 +194,7 @@ export function RegisterPage() {
         onSubmit={(event) => {
           void submit(event)
         }}
-        className="mt-6 space-y-4 rounded-card border border-soft-border bg-white p-6"
+        className="mt-6 space-y-4 rounded-card border border-soft-border bg-paper p-5 sm:p-6"
       >
         <Field label="Full name" htmlFor="register-name" required error={error?.fields?.fullName}>
           <Input
@@ -268,7 +267,7 @@ export function RegisterPage() {
         {error !== null ? <Alert tone="error">{error.message}</Alert> : null}
 
         <Button type="submit" loading={submitting} className="w-full">
-          Create account <FiArrowRight aria-hidden />
+          Create account
         </Button>
       </form>
 

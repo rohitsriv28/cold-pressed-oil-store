@@ -1,7 +1,7 @@
 import type { Address, Order } from '@/lib/types'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
-import { FiEdit2, FiLogOut, FiMapPin, FiPlus, FiTrash2, FiUser } from 'react-icons/fi'
+import { FiEdit2, FiLogOut, FiMapPin, FiPlus, FiTrash2 } from 'react-icons/fi'
 import { OrderStatusBadge, OrderSummary } from '@/components/order'
 import {
   Alert,
@@ -95,9 +95,9 @@ function ProfileTab() {
       onSubmit={(event) => {
         void save(event)
       }}
-      className="max-w-lg space-y-4 rounded-card border border-soft-border bg-white p-6"
+      className="max-w-lg space-y-4 rounded-card border border-soft-border bg-paper p-5 sm:p-6"
     >
-      <h2 className="font-display text-xl text-deep-forest">Your details</h2>
+      <h2 className="font-display text-xl leading-snug text-deep-forest">Your details</h2>
       <Field label="Full name" htmlFor="profile-name" required error={error?.fields?.fullName}>
         <Input
           id="profile-name"
@@ -141,7 +141,7 @@ function OrdersTab() {
 
   return (
     <div>
-      <h2 className="font-display text-xl text-deep-forest">Your orders</h2>
+      <h2 className="font-display text-xl leading-snug text-deep-forest">Your orders</h2>
       {orders.loading ? (
         <PageSpinner label="Loading orders" />
       ) : orders.error !== null ? (
@@ -160,12 +160,12 @@ function OrdersTab() {
         <>
           <ul className="mt-4 space-y-3">
             {(orders.data ?? []).map((order) => (
-              <li key={order.id} className="rounded-card border border-soft-border bg-white p-4">
+              <li key={order.id} className="rounded-card border border-soft-border bg-paper p-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <Link
                       to={`/account/orders/${order.orderNumber}`}
-                      className="font-medium text-charcoal-ink hover:text-botanical-olive"
+                      className="font-medium tabular-nums text-charcoal-ink transition-colors duration-150 ease-out-soft hover:text-botanical-olive"
                     >
                       {order.orderNumber}
                     </Link>
@@ -175,7 +175,7 @@ function OrdersTab() {
                   </div>
                   <div className="flex items-center gap-2">
                     <OrderStatusBadge status={order.status} />
-                    <span className="text-sm font-semibold text-charcoal-ink">
+                    <span className="text-sm font-medium tabular-nums text-charcoal-ink">
                       {formatNpr(order.totals.totalMinor)}
                     </span>
                   </div>
@@ -185,17 +185,17 @@ function OrdersTab() {
                     .map((item) => `${item.productName} (${item.variantLabel}) × ${item.quantity}`)
                     .join(', ')}
                 </p>
-                <div className="mt-3 flex items-center gap-3">
+                <div className="mt-3 flex items-center gap-4">
                   <Link
                     to={`/account/orders/${order.orderNumber}`}
-                    className={buttonStyles('secondary', '!px-3 !py-1.5 text-xs')}
+                    className={buttonStyles('secondary')}
                   >
                     View details
                   </Link>
                   {order.invoiceAvailable ? (
                     <Link
                       to={`/account/orders/${order.orderNumber}`}
-                      className="text-xs text-muted-stone underline underline-offset-2 hover:text-botanical-olive"
+                      className="text-xs text-muted-stone underline underline-offset-2 transition-colors duration-150 ease-out-soft hover:text-botanical-olive"
                     >
                       Invoice
                     </Link>
@@ -312,10 +312,10 @@ function AddressesTab() {
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
-        <h2 className="font-display text-xl text-deep-forest">Saved addresses</h2>
+        <h2 className="font-display text-xl leading-snug text-deep-forest">Saved addresses</h2>
         {form === null ? (
           <Button variant="secondary" onClick={startAdd}>
-            <FiPlus aria-hidden /> Add address
+            <FiPlus aria-hidden className="h-4 w-4" /> Add address
           </Button>
         ) : null}
       </div>
@@ -325,9 +325,9 @@ function AddressesTab() {
           onSubmit={(event) => {
             void save(event)
           }}
-          className="mt-4 space-y-4 rounded-card border border-soft-border bg-white p-6"
+          className="mt-4 space-y-4 rounded-card border border-soft-border bg-paper p-5 sm:p-6"
         >
-          <h3 className="text-sm font-semibold text-charcoal-ink">
+          <h3 className="font-display text-xl leading-snug text-deep-forest">
             {editingId === null ? 'New address' : 'Edit address'}
           </h3>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -497,7 +497,7 @@ function AddressesTab() {
             {(addresses.data ?? []).map((address) => (
               <li
                 key={address.id}
-                className="rounded-card border border-soft-border bg-white p-4 text-sm"
+                className="rounded-card border border-soft-border bg-paper p-4 text-sm"
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium text-charcoal-ink">
@@ -514,7 +514,7 @@ function AddressesTab() {
                       onClick={() => {
                         startEdit(address)
                       }}
-                      className="rounded p-1.5 text-muted-stone hover:text-botanical-olive"
+                      className="rounded-control p-2 text-muted-stone transition-colors duration-150 ease-out-soft hover:bg-botanical-olive/5 hover:text-botanical-olive"
                       aria-label={`Edit ${address.label || address.fullName}`}
                     >
                       <FiEdit2 aria-hidden className="h-4 w-4" />
@@ -524,14 +524,14 @@ function AddressesTab() {
                       onClick={() => {
                         void remove(address)
                       }}
-                      className="rounded p-1.5 text-muted-stone hover:text-error"
+                      className="rounded-control p-2 text-muted-stone transition-colors duration-150 ease-out-soft hover:bg-error/5 hover:text-error"
                       aria-label={`Remove ${address.label || address.fullName}`}
                     >
                       <FiTrash2 aria-hidden className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
-                <p className="mt-1.5 text-xs text-muted-stone">
+                <p className="mt-1.5 text-xs tabular-nums text-muted-stone">
                   {address.fullName} · {address.phone}
                 </p>
                 <p className="mt-1 flex items-start gap-1.5 text-xs leading-relaxed text-muted-stone">
@@ -591,9 +591,9 @@ function SecurityTab() {
       onSubmit={(event) => {
         void save(event)
       }}
-      className="max-w-lg space-y-4 rounded-card border border-soft-border bg-white p-6"
+      className="max-w-lg space-y-4 rounded-card border border-soft-border bg-paper p-5 sm:p-6"
     >
-      <h2 className="font-display text-xl text-deep-forest">Change password</h2>
+      <h2 className="font-display text-xl leading-snug text-deep-forest">Change password</h2>
       <p className="text-xs text-muted-stone">
         Changing your password signs you out on every device.
       </p>
@@ -676,14 +676,11 @@ export function AccountPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-harvest-amber">
-            Your account
-          </p>
-          <h1 className="mt-1 font-display text-4xl text-deep-forest">{user.fullName}</h1>
-          <p className="text-sm text-muted-stone">{user.phone}</p>
+          <h1 className="font-display text-4xl leading-tight text-deep-forest">{user.fullName}</h1>
+          <p className="mt-1 text-sm tabular-nums text-muted-stone">{user.phone}</p>
         </div>
         <Button
           variant="secondary"
@@ -701,7 +698,7 @@ export function AccountPage() {
       <div className="mt-8 grid gap-8 md:grid-cols-[200px_1fr]">
         <nav
           aria-label="Account sections"
-          className="h-fit rounded-card border border-soft-border bg-white p-2"
+          className="h-fit rounded-card border border-soft-border bg-paper p-2"
         >
           <ul className="space-y-0.5">
             {TABS.map((entry) => (
@@ -711,14 +708,13 @@ export function AccountPage() {
                   onClick={() => {
                     setParams(entry.id === 'profile' ? {} : { tab: entry.id })
                   }}
-                  className={`flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm transition ${
+                  className={`flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm transition-colors duration-150 ease-out-soft ${
                     tab === entry.id
                       ? 'bg-botanical-olive/10 font-medium text-botanical-olive'
                       : 'text-charcoal-ink hover:bg-botanical-olive/5'
                   }`}
                   aria-current={tab === entry.id ? 'page' : undefined}
                 >
-                  {entry.id === 'profile' ? <FiUser aria-hidden /> : null}
                   {entry.label}
                 </button>
               </li>
@@ -766,10 +762,10 @@ export function AccountOrderPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <Link
         to="/account?tab=orders"
-        className="text-xs text-muted-stone underline underline-offset-2 hover:text-botanical-olive"
+        className="text-xs text-muted-stone underline underline-offset-2 transition-colors duration-150 ease-out-soft hover:text-botanical-olive"
       >
         ← Back to your orders
       </Link>
@@ -779,7 +775,7 @@ export function AccountOrderPage() {
         ) : order.error !== null ? (
           <Alert tone="error">{order.error.message}</Alert>
         ) : order.data !== null ? (
-          <div className="rounded-panel border border-soft-border bg-white/60 p-5 sm:p-6">
+          <div className="rounded-panel border border-soft-border bg-paper p-5 sm:p-6">
             <OrderSummary order={order.data.order} />
           </div>
         ) : null}

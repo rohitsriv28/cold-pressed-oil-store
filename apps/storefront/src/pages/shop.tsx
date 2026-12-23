@@ -1,6 +1,6 @@
 import type { Category, Product } from '@/lib/types'
 import { Link, useSearchParams } from 'react-router'
-import { FiFilter, FiSearch, FiX } from 'react-icons/fi'
+import { FiChevronDown, FiFilter, FiSearch, FiX } from 'react-icons/fi'
 import { ProductCard } from '@/components/product'
 import { Alert, buttonStyles, EmptyState, PageSpinner, Pagination } from '@/components/ui'
 import { useApi } from '@/lib/useApi'
@@ -21,6 +21,9 @@ const PRICE_BANDS = [
   { value: '100000-200000', label: 'NPR 1,000 - 2,000' },
   { value: '200000-', label: 'NPR 2,000 and above' },
 ]
+
+const CONTROL_CLASS =
+  'min-h-10 rounded-control border border-soft-border bg-paper px-3.5 py-2 text-sm text-charcoal-ink transition-colors duration-150 ease-out-soft placeholder:text-muted-stone/70 focus:border-botanical-olive focus:outline-none focus:ring-2 focus:ring-botanical-olive/20'
 
 function buildQuery(params: URLSearchParams): string {
   const query = new URLSearchParams()
@@ -59,6 +62,114 @@ function buildQuery(params: URLSearchParams): string {
   return query.toString()
 }
 
+function filterButtonClass(active: boolean): string {
+  return `block w-full rounded-control px-2 py-1.5 text-left transition-colors duration-150 ease-out-soft ${
+    active
+      ? 'bg-botanical-olive/10 font-medium text-botanical-olive'
+      : 'text-charcoal-ink hover:bg-botanical-olive/5'
+  }`
+}
+
+function FilterControls({
+  categories,
+  categorySlug,
+  price,
+  inStock,
+  onUpdate,
+}: {
+  categories: Category[]
+  categorySlug: string | null
+  price: string
+  inStock: boolean
+  onUpdate: (key: string, value: string | null) => void
+}) {
+  return (
+    <>
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium text-charcoal-ink">Category</legend>
+        <ul className="space-y-1 text-sm">
+          <li>
+            <button
+              type="button"
+              onClick={() => {
+                onUpdate('category', null)
+              }}
+              className={filterButtonClass(categorySlug === null)}
+            >
+              All oils
+            </button>
+          </li>
+          {categories.map((category) => (
+            <li key={category.id}>
+              <button
+                type="button"
+                onClick={() => {
+                  onUpdate('category', category.slug)
+                }}
+                className={filterButtonClass(categorySlug === category.slug)}
+              >
+                {category.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 text-sm font-medium text-charcoal-ink">Price</legend>
+        <div className="space-y-1 text-sm">
+          {PRICE_BANDS.map((band) => (
+            <label
+              key={band.label}
+              className="flex cursor-pointer items-center gap-3 rounded-control px-2 py-1.5 transition-colors duration-150 ease-out-soft hover:bg-botanical-olive/5"
+            >
+              <input
+                type="radio"
+                name="price"
+                checked={price === band.value}
+                onChange={() => {
+                  onUpdate('price', band.value.length === 0 ? null : band.value)
+                }}
+                className="accent-botanical-olive"
+              />
+              <span>{band.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="flex cursor-pointer items-center gap-3 rounded-control px-2 py-1.5 text-sm transition-colors duration-150 ease-out-soft hover:bg-botanical-olive/5">
+        <input
+          type="checkbox"
+          checked={inStock}
+          onChange={(event) => {
+            onUpdate('inStock', event.target.checked ? 'true' : null)
+          }}
+          className="accent-botanical-olive"
+        />
+        <span>In stock only</span>
+      </label>
+    </>
+  )
+}
+
+function FilterHelp() {
+  return (
+    <div className="rounded-card border border-soft-border bg-paper p-4 text-sm">
+      <p className="font-medium text-charcoal-ink">Need help choosing?</p>
+      <p className="mt-1 text-xs leading-relaxed text-muted-stone">
+        Call us during support hours and we will recommend a bottle for your kitchen.
+      </p>
+      <Link
+        to="/contact"
+        className="mt-2 inline-block text-xs font-medium text-botanical-olive underline underline-offset-2"
+      >
+        Contact the store
+      </Link>
+    </div>
+  )
+}
+
 export function ShopPage() {
   const [params, setParams] = useSearchParams()
   const categories = useApi<Category[]>('/categories')
@@ -69,6 +180,8 @@ export function ShopPage() {
   const search = params.get('q') ?? ''
   const page = Number(params.get('page') ?? '1') || 1
   const totalPages = products.meta?.pagination?.totalPages ?? 1
+  const price = params.get('price') ?? ''
+  const inStock = params.get('inStock') === 'true'
 
   usePageMeta({
     title:
@@ -107,13 +220,19 @@ export function ShopPage() {
     params.get('price') !== null ||
     params.get('inStock') === 'true'
 
+  const totalCount = products.meta?.pagination?.total ?? products.data?.length ?? 0
+  const filterProps = {
+    categories: categories.data ?? [],
+    categorySlug,
+    price,
+    inStock,
+    onUpdate: update,
+  }
+
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
       <div className="flex flex-col gap-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-harvest-amber">
-          The collection
-        </p>
-        <h1 className="font-display text-4xl text-deep-forest">
+        <h1 className="font-display text-4xl leading-tight text-deep-forest">
           {activeCategory?.name ?? 'All oils'}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-stone">
@@ -143,7 +262,7 @@ export function ShopPage() {
             defaultValue={search}
             key={search}
             placeholder="Search groundnut, mustard, coconut..."
-            className="w-full rounded-control border border-soft-border bg-white py-2.5 pl-10 pr-4 text-sm focus:border-botanical-olive focus:outline-2 focus:outline-offset-0 focus:outline-botanical-olive/30"
+            className={`${CONTROL_CLASS} w-full pl-10 pr-4`}
           />
         </label>
         <div className="flex gap-2">
@@ -153,7 +272,7 @@ export function ShopPage() {
             onChange={(event) => {
               update('sort', event.target.value === 'newest' ? null : event.target.value)
             }}
-            className="rounded-control border border-soft-border bg-white px-3 py-2.5 text-sm focus:border-botanical-olive focus:outline-none"
+            className={`${CONTROL_CLASS} min-w-0 flex-1 sm:flex-none`}
           >
             {SORTS.map((sort) => (
               <option key={sort.value} value={sort.value}>
@@ -167,118 +286,60 @@ export function ShopPage() {
         </div>
       </form>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[220px_1fr]">
-        <aside className="space-y-6">
+      <div className="mt-6 lg:hidden">
+        <details className="group rounded-card border border-soft-border bg-paper">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-charcoal-ink [&::-webkit-details-marker]:hidden">
+            <span className="inline-flex items-center gap-2">
+              <FiFilter aria-hidden className="h-4 w-4 text-muted-stone" /> Filters
+              {hasFilters ? (
+                <span className="text-xs font-normal text-muted-stone">· active</span>
+              ) : null}
+            </span>
+            <FiChevronDown
+              aria-hidden
+              className="h-4 w-4 text-muted-stone transition-transform duration-150 ease-out-soft group-open:rotate-180"
+            />
+          </summary>
+          <div className="space-y-6 border-t border-soft-border px-4 py-5">
+            <FilterControls {...filterProps} />
+            {hasFilters ? (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="inline-flex items-center gap-1.5 text-xs text-muted-stone transition-colors duration-150 ease-out-soft hover:text-error"
+              >
+                <FiX aria-hidden className="h-4 w-4" /> Clear filters
+              </button>
+            ) : null}
+            <FilterHelp />
+          </div>
+        </details>
+      </div>
+
+      <div className="mt-6 grid gap-8 lg:mt-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start">
+        <aside className="hidden space-y-6 lg:sticky lg:top-24 lg:block">
           <div className="flex items-center justify-between">
-            <h2 className="inline-flex items-center gap-2 text-sm font-semibold text-charcoal-ink">
-              <FiFilter aria-hidden /> Filters
+            <h2 className="inline-flex items-center gap-2 text-sm font-medium text-charcoal-ink">
+              <FiFilter aria-hidden className="h-4 w-4 text-muted-stone" /> Filters
             </h2>
             {hasFilters ? (
               <button
                 type="button"
                 onClick={clearAll}
-                className="inline-flex items-center gap-1 text-xs text-muted-stone hover:text-error"
+                className="inline-flex items-center gap-1 text-xs text-muted-stone transition-colors duration-150 ease-out-soft hover:text-error"
               >
-                <FiX aria-hidden /> Clear
+                <FiX aria-hidden className="h-4 w-4" /> Clear
               </button>
             ) : null}
           </div>
 
-          <fieldset>
-            <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-stone">
-              Category
-            </legend>
-            <ul className="space-y-1 text-sm">
-              <li>
-                <button
-                  type="button"
-                  onClick={() => {
-                    update('category', null)
-                  }}
-                  className={`block w-full rounded px-2 py-1.5 text-left ${
-                    categorySlug === null
-                      ? 'bg-botanical-olive/10 font-medium text-botanical-olive'
-                      : 'text-charcoal-ink hover:bg-botanical-olive/5'
-                  }`}
-                >
-                  All oils
-                </button>
-              </li>
-              {(categories.data ?? []).map((category) => (
-                <li key={category.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      update('category', category.slug)
-                    }}
-                    className={`block w-full rounded px-2 py-1.5 text-left ${
-                      categorySlug === category.slug
-                        ? 'bg-botanical-olive/10 font-medium text-botanical-olive'
-                        : 'text-charcoal-ink hover:bg-botanical-olive/5'
-                    }`}
-                  >
-                    {category.name}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
-
-          <fieldset>
-            <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-stone">
-              Price
-            </legend>
-            <div className="space-y-1 text-sm">
-              {PRICE_BANDS.map((band) => (
-                <label
-                  key={band.label}
-                  className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 hover:bg-botanical-olive/5"
-                >
-                  <input
-                    type="radio"
-                    name="price"
-                    checked={(params.get('price') ?? '') === band.value}
-                    onChange={() => {
-                      update('price', band.value.length === 0 ? null : band.value)
-                    }}
-                    className="accent-botanical-olive"
-                  />
-                  <span>{band.label}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <label className="flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 text-sm hover:bg-botanical-olive/5">
-            <input
-              type="checkbox"
-              checked={params.get('inStock') === 'true'}
-              onChange={(event) => {
-                update('inStock', event.target.checked ? 'true' : null)
-              }}
-              className="accent-botanical-olive"
-            />
-            <span>In stock only</span>
-          </label>
-
-          <div className="rounded-card border border-soft-border bg-white/70 p-4 text-xs leading-relaxed text-muted-stone">
-            <p className="font-medium text-charcoal-ink">Need help choosing?</p>
-            <p className="mt-1">
-              Call us during support hours and we will recommend a bottle for your kitchen.
-            </p>
-            <Link
-              to="/contact"
-              className="mt-2 inline-block font-medium text-botanical-olive underline underline-offset-2"
-            >
-              Contact the store
-            </Link>
-          </div>
+          <FilterControls {...filterProps} />
+          <FilterHelp />
         </aside>
 
-        <section>
+        <section className="min-w-0">
           <p className="mb-4 text-xs text-muted-stone">
-            {products.meta?.pagination?.total ?? products.data?.length ?? 0} product
-            {(products.meta?.pagination?.total ?? products.data?.length ?? 0) === 1 ? '' : 's'}
+            {totalCount} product{totalCount === 1 ? '' : 's'}
             {search.length > 0 ? ` matching “${search}”` : ''}
           </p>
 
@@ -298,18 +359,18 @@ export function ShopPage() {
             />
           ) : (
             <>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
                 {(products.data ?? []).map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
-              <div className="mt-8">
+              <div className="mt-10">
                 <Pagination
                   page={page}
                   totalPages={totalPages}
                   onChange={(next) => {
                     update('page', next === 1 ? null : String(next))
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                    window.scrollTo({ top: 0, behavior: 'auto' })
                   }}
                 />
               </div>

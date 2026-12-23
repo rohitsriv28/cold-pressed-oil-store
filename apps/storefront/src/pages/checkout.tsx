@@ -2,8 +2,7 @@ import type { Address, Announcement, DeliveryZone, Order } from '@/lib/types'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { resolveDeliveryZone } from '@swarika/shared'
-import { FiCheck, FiInfo, FiTag } from 'react-icons/fi'
-import { Alert, Button, Field, Input, Select, Textarea } from '@/components/ui'
+import { Alert, Badge, Button, Field, Input, Select, Textarea } from '@/components/ui'
 import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
 import { useToast } from '@/context/ToastContext'
@@ -70,13 +69,13 @@ function AddressChoice({
       onClick={() => {
         onSelect(address)
       }}
-      className="w-full rounded-control border border-soft-border bg-white p-3 text-left text-xs hover:border-botanical-olive"
+      className="w-full rounded-control border border-soft-border bg-paper p-4 text-left text-xs transition-colors duration-150 ease-out-soft hover:border-botanical-olive"
     >
       <span className="block font-medium text-charcoal-ink">
         {address.label || address.fullName}
         {address.isDefault ? (
-          <span className="ml-2 rounded-full bg-botanical-olive/10 px-2 py-0.5 text-[10px] text-botanical-olive">
-            Default
+          <span className="ml-2 inline-flex align-middle">
+            <Badge tone="olive">Default</Badge>
           </span>
         ) : null}
       </span>
@@ -293,8 +292,8 @@ export function CheckoutPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-4xl text-deep-forest">Checkout</h1>
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+      <h1 className="font-display text-4xl leading-tight text-deep-forest">Checkout</h1>
       <p className="mt-1 text-sm text-muted-stone">
         Cash on delivery across Nepal. No account needed, but signing in keeps your order history
         together.
@@ -324,10 +323,10 @@ export function CheckoutPage() {
         <div className="space-y-8">
           {user !== null && (addresses.data ?? []).length > 0 ? (
             <section>
-              <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-stone">
+              <h2 className="font-display text-xl leading-snug text-deep-forest">
                 Saved addresses
               </h2>
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {(addresses.data ?? []).map((address) => (
                   <AddressChoice key={address.id} address={address} onSelect={applyAddress} />
                 ))}
@@ -336,7 +335,9 @@ export function CheckoutPage() {
           ) : null}
 
           <section>
-            <h2 className="font-display text-2xl text-deep-forest">Delivery details</h2>
+            <h2 className="font-display text-2xl leading-snug text-deep-forest">
+              Delivery details
+            </h2>
             <p className="mt-1 text-sm text-muted-stone">
               We call before dispatch to confirm the address.
             </p>
@@ -525,32 +526,31 @@ export function CheckoutPage() {
             ) : null}
           </section>
 
-          <section className="rounded-card border border-soft-border bg-white p-5">
-            <h2 className="font-display text-xl text-deep-forest">Payment</h2>
-            <div className="mt-3 flex items-start gap-3 rounded-control border border-botanical-olive/20 bg-botanical-olive/5 p-4">
-              <FiCheck aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-botanical-olive" />
-              <div>
-                <p className="text-sm font-medium text-charcoal-ink">Cash on delivery</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-stone">
-                  Keep the exact amount ready for the courier. For orders above{' '}
-                  {formatNpr(1_000_000)} we may request a partial advance by phone.
-                </p>
-              </div>
+          <section className="rounded-card border border-soft-border bg-paper p-5 sm:p-6">
+            <h2 className="font-display text-xl leading-snug text-deep-forest">Payment</h2>
+            <div className="mt-4">
+              <p className="text-sm font-medium text-charcoal-ink">Cash on delivery</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted-stone">
+                Keep the exact amount ready for the courier. For orders above {formatNpr(1_000_000)}{' '}
+                we may request a partial advance by phone.
+              </p>
             </div>
             {error?.code === 'COD_LIMIT_EXCEEDED' ? (
-              <Alert tone="error">{error.message}</Alert>
+              <div className="mt-4">
+                <Alert tone="error">{error.message}</Alert>
+              </div>
             ) : null}
           </section>
         </div>
 
         <aside className="h-fit space-y-4">
-          <div className="rounded-card border border-soft-border bg-white p-5">
-            <h2 className="font-display text-xl text-deep-forest">Your order</h2>
+          <div className="rounded-card border border-soft-border bg-paper p-5">
+            <h2 className="font-display text-xl leading-snug text-deep-forest">Your order</h2>
             <ul className="mt-3 divide-y divide-soft-border">
               {lines.map((line) => (
                 <li
                   key={line.variantId}
-                  className="flex items-start justify-between gap-3 py-2.5 text-sm"
+                  className="flex items-start justify-between gap-3 py-3 text-sm"
                 >
                   <div>
                     <p className="font-medium text-charcoal-ink">{line.productName}</p>
@@ -558,20 +558,19 @@ export function CheckoutPage() {
                       {line.variantLabel} × {line.quantity}
                     </p>
                   </div>
-                  <p className="text-charcoal-ink">{formatNpr(line.priceMinor * line.quantity)}</p>
+                  <p className="tabular-nums text-charcoal-ink">
+                    {formatNpr(line.priceMinor * line.quantity)}
+                  </p>
                 </li>
               ))}
             </ul>
 
             <div className="mt-4 border-t border-soft-border pt-4">
-              <label
-                htmlFor="promo"
-                className="text-xs font-semibold uppercase tracking-wide text-muted-stone"
-              >
+              <label htmlFor="promo" className="text-sm font-medium text-charcoal-ink">
                 Promo code
               </label>
               {promo === null ? (
-                <div className="mt-1.5 flex gap-2">
+                <div className="mt-2 flex gap-2">
                   <Input
                     id="promo"
                     value={promoInput}
@@ -591,41 +590,37 @@ export function CheckoutPage() {
                   </Button>
                 </div>
               ) : (
-                <div className="mt-1.5 flex items-center justify-between rounded-control border border-success/30 bg-success/5 px-3 py-2 text-sm">
-                  <span className="inline-flex items-center gap-1.5 text-success">
-                    <FiTag aria-hidden /> {promo.code} applied
-                  </span>
+                <div className="mt-2 flex items-center justify-between rounded-control border border-success/25 bg-success/5 px-3 py-2 text-sm">
+                  <span className="font-medium text-success">{promo.code} applied</span>
                   <button
                     type="button"
                     onClick={() => {
                       setPromo(null)
                       setPromoInput('')
                     }}
-                    className="text-xs text-muted-stone underline underline-offset-2 hover:text-error"
+                    className="text-xs text-muted-stone underline underline-offset-2 transition-colors duration-150 ease-out-soft hover:text-error"
                   >
                     Remove
                   </button>
                 </div>
               )}
-              {promoError !== null ? (
-                <p className="mt-1.5 text-xs text-error">{promoError}</p>
-              ) : null}
+              {promoError !== null ? <p className="mt-2 text-xs text-error">{promoError}</p> : null}
             </div>
 
             <dl className="mt-4 space-y-2 border-t border-soft-border pt-4 text-sm">
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-4">
                 <dt className="text-muted-stone">Subtotal</dt>
-                <dd className="text-charcoal-ink">{formatNpr(subtotalMinor)}</dd>
+                <dd className="tabular-nums text-charcoal-ink">{formatNpr(subtotalMinor)}</dd>
               </div>
               {promo !== null ? (
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-4">
                   <dt className="text-muted-stone">Discount</dt>
-                  <dd className="text-success">−{formatNpr(discountMinor)}</dd>
+                  <dd className="tabular-nums text-success">−{formatNpr(discountMinor)}</dd>
                 </div>
               ) : null}
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-4">
                 <dt className="text-muted-stone">Delivery</dt>
-                <dd className="text-charcoal-ink">
+                <dd className="tabular-nums text-charcoal-ink">
                   {deliveryFeeMinor === null
                     ? 'Enter district'
                     : deliveryFeeMinor === 0
@@ -633,9 +628,11 @@ export function CheckoutPage() {
                       : formatNpr(deliveryFeeMinor)}
                 </dd>
               </div>
-              <div className="flex justify-between border-t border-soft-border pt-2 text-base">
+              <div className="flex justify-between gap-4 border-t border-soft-border pt-3 text-base">
                 <dt className="font-medium text-charcoal-ink">Total</dt>
-                <dd className="font-semibold text-charcoal-ink">{formatNpr(totalMinor)}</dd>
+                <dd className="font-medium tabular-nums text-charcoal-ink">
+                  {formatNpr(totalMinor)}
+                </dd>
               </div>
             </dl>
 
@@ -655,8 +652,7 @@ export function CheckoutPage() {
             >
               Place order · {formatNpr(totalMinor)}
             </Button>
-            <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-muted-stone">
-              <FiInfo aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <p className="mt-3 text-xs leading-relaxed text-muted-stone">
               By placing this order you agree to our{' '}
               <Link to="/pages/terms" className="underline underline-offset-2">
                 terms
@@ -669,9 +665,9 @@ export function CheckoutPage() {
             </p>
           </div>
 
-          <div className="rounded-card border border-soft-border bg-white/60 p-4 text-xs leading-relaxed text-muted-stone">
-            <p className="font-medium text-charcoal-ink">What happens next?</p>
-            <p className="mt-1">
+          <div className="rounded-card border border-soft-border bg-paper p-5 text-xs leading-relaxed text-muted-stone">
+            <p className="text-sm font-medium text-charcoal-ink">What happens next?</p>
+            <p className="mt-1.5">
               We confirm by phone, pack your bottles and hand them to the courier. You pay when they
               arrive.
             </p>

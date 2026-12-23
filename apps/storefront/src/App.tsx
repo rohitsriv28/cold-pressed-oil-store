@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { BrowserRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router'
 import { FiTool } from 'react-icons/fi'
 import { Footer, Header } from '@/components/layout'
-import { buttonStyles } from '@/components/ui'
 import { useSettings } from '@/context/SettingsContext'
 import { AccountOrderPage, AccountPage } from '@/pages/account'
 import { LoginPage, RegisterPage } from '@/pages/auth'
@@ -34,8 +33,10 @@ function ScrollToTop() {
 function MaintenanceScreen() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-warm-ivory px-6 text-center">
-      <FiTool aria-hidden className="h-10 w-10 text-harvest-amber" />
-      <h1 className="mt-4 font-display text-3xl text-deep-forest">We are restocking the shelves</h1>
+      <FiTool aria-hidden className="h-8 w-8 text-muted-stone" />
+      <h1 className="mt-4 font-display text-3xl leading-tight text-deep-forest">
+        We are restocking the shelves
+      </h1>
       <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-stone">
         The store is briefly closed while we update the catalogue. Please check back shortly, or
         call us if you need an order urgently.
@@ -95,7 +96,10 @@ export default function App() {
                 <NotFoundPage />
                 <p className="pb-12 text-center text-xs text-muted-stone">
                   Or{' '}
-                  <Link to="/shop" className={buttonStyles('ghost', '!px-1 !py-0 text-xs')}>
+                  <Link
+                    to="/shop"
+                    className="font-medium text-botanical-olive underline underline-offset-2"
+                  >
                     browse the collection
                   </Link>
                   .
